@@ -75,7 +75,7 @@ public class IngredientsController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<void> deleteIngredient(@PathVariable("id") int id) {
+    public ResponseEntity<Void> deleteIngredient(@PathVariable("id") int id) {
         boolean deleted = ingredientsService.deleteIngredientById(id);
 
         if(!deleted){ // inst true
