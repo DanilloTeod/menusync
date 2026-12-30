@@ -1,7 +1,8 @@
 package br.com.project.menusync.service;
 
 import br.com.project.menusync.entity.Ingredient;
-import lombok.Getter;
+import br.com.project.menusync.exception.ConflictException;
+import br.com.project.menusync.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public class IngredientsService {
     public Ingredient createIngredient(String name, boolean available) {
         for (Ingredient ingredient : ingredients) {
             if (ingredient.getName().equalsIgnoreCase(name)){
-                return null;
+                throw new ConflictException("Ingredient already exists.");
             }
         }
 
@@ -36,7 +37,7 @@ public class IngredientsService {
                 return ingredient;
             }
         }
-        return null;
+        throw new NotFoundException("Ingredient not found.");
     }
 
     public Ingredient getIngredientByName(String name) {
@@ -45,30 +46,20 @@ public class IngredientsService {
                 return ingredient;
             }
         }
-        return null;
+        throw new NotFoundException("Ingredient not found.");
     }
 
     public Ingredient updateAvailability(int id, boolean available) {
         Ingredient ingredient = getIngredientById(id);
 
-        if(ingredient == null) {
-            return null;
-        }
-
         ingredient.setAvailable(available);
-
         return ingredient;
     }
 
-    public boolean deleteIngredientById(int id) {
+    public void deleteIngredientById(int id) {
         Ingredient ingredient = getIngredientById(id);
 
-        if(ingredient == null) {
-            return false;
-        }
-
         ingredients.remove(ingredient);
-        return true;
     }
 
 }

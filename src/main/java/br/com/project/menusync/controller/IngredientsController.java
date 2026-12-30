@@ -17,7 +17,7 @@ public class IngredientsController {
     private final IngredientsService ingredientsService;
 
     public IngredientsController(IngredientsService ingredientsService) {
-        this.ingredientsService = ingredientsService;
+        this.ingredientsService = ingredientsService; // dependence injection
     }
 
     @GetMapping
@@ -30,10 +30,6 @@ public class IngredientsController {
     public ResponseEntity<Ingredient> getIngredientByName(@RequestParam("name") String name) {
         Ingredient ingredient = ingredientsService.getIngredientByName(name);
 
-        if(ingredient == null){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
         return new ResponseEntity<>(ingredient, HttpStatus.OK);
     }
 
@@ -41,22 +37,13 @@ public class IngredientsController {
     public ResponseEntity<Ingredient> getIngredientById(@PathVariable("id") int id){
         Ingredient ingredient = ingredientsService.getIngredientById(id);
 
-        if(ingredient == null){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
         return new ResponseEntity<>(ingredient, HttpStatus.OK);
     }
 
 
     @PostMapping
     public ResponseEntity<Ingredient> createIngredient(@RequestBody CreateIngredientDTO data) {
-
         Ingredient addedIngredient = ingredientsService.createIngredient(data.getName(), data.isAvailable());
-
-        if(addedIngredient == null){
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
 
         return new ResponseEntity<>(addedIngredient, HttpStatus.CREATED);
     }
@@ -64,23 +51,14 @@ public class IngredientsController {
     @PatchMapping("/{id}")
     public ResponseEntity<Ingredient> updateIngredientAvailability(@PathVariable("id") int id,
     @RequestBody UpdateIngredientDTO data) {
-
         Ingredient ingredient = ingredientsService.updateAvailability(id, data.isAvailable());
-
-        if(ingredient == null){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
 
         return new ResponseEntity<>(ingredient, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteIngredient(@PathVariable("id") int id) {
-        boolean deleted = ingredientsService.deleteIngredientById(id);
-
-        if(!deleted){ // inst true
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+        ingredientsService.deleteIngredientById(id);
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build(); // removed
     }
