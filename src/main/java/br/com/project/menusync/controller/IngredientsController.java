@@ -34,7 +34,7 @@ public class IngredientsController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Ingredient> getIngredientById(@PathVariable("id") int id){
+    public ResponseEntity<Ingredient> getIngredientById(@PathVariable("id") Long id){
         Ingredient ingredient = ingredientsService.getIngredientById(id);
 
         return new ResponseEntity<>(ingredient, HttpStatus.OK);
@@ -49,7 +49,7 @@ public class IngredientsController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Ingredient> updateIngredientAvailability(@PathVariable("id") int id,
+    public ResponseEntity<Ingredient> updateIngredientAvailability(@PathVariable("id") Long id,
     @RequestBody UpdateIngredientDTO data) {
         Ingredient ingredient = ingredientsService.updateAvailability(id, data.isAvailable());
 
@@ -57,7 +57,7 @@ public class IngredientsController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteIngredient(@PathVariable("id") int id) {
+    public ResponseEntity<Void> deleteIngredient(@PathVariable("id") Long id) {
         ingredientsService.deleteIngredientById(id);
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build(); // removed

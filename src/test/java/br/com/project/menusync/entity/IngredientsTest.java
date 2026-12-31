@@ -1,35 +1,32 @@
 package br.com.project.menusync.entity;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.*;
 
 public class IngredientsTest {
 
     @Test
     void shouldCreateIngredient() {
-        Ingredient sud = new Ingredient(1, "Hamburguer", true);
+        Ingredient sud = new Ingredient("Hamburguer", true);
 
-        assertEquals(1, sud.getId());
+        assertNull(sud.getId());
         assertEquals("Hamburguer", sud.getName());
+        assertTrue(sud.isAvailable());
     }
 
     @Test
     void shouldRejectBlankNameIngredient() {
-        assertThrows(IllegalArgumentException.class, () -> new Ingredient(23, "", false));
+        assertThrows(IllegalArgumentException.class, () -> new Ingredient("", false));
     }
 
     @Test
     void shouldRejectNullNameIngredient() {
-        assertThrows(IllegalArgumentException.class, () -> new Ingredient(23, null, false));
+        assertThrows(IllegalArgumentException.class, () -> new Ingredient(null, false));
     }
 
     @Test
     void shouldRejectOnlySpacesNameIngredient() {
-        assertThrows(IllegalArgumentException.class, () -> new Ingredient(23, "   ", false));
+        assertThrows(IllegalArgumentException.class, () -> new Ingredient("   ", false));
     }
 
 

@@ -1,65 +1,66 @@
 package br.com.project.menusync.service;
 
+import br.com.project.menusync.database.repository.IngredientRepository;
 import br.com.project.menusync.entity.Ingredient;
 import br.com.project.menusync.exception.ConflictException;
 import br.com.project.menusync.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Optional;
 
 @Service
 public class IngredientsService {
-    private final List<Ingredient> ingredients = new ArrayList<>();
-    private int nextId = 1;
+    private final IngredientRepository ingredientRepository;
+
+    public IngredientsService(IngredientRepository ingredientRepository) {
+        this.ingredientRepository = ingredientRepository;
+    }
 
     public Ingredient createIngredient(String name, boolean available) {
-        for (Ingredient ingredient : ingredients) {
-            if (ingredient.getName().equalsIgnoreCase(name)){
-                throw new ConflictException("Ingredient already exists.");
-            }
+        if (ingredientRepository.existsByNameIgnoreCase(name)){
+            throw new ConflictException("Ingredient already exists.");
         }
 
-        Ingredient newIngredient = new Ingredient(nextId, name, available);
-        ingredients.add(newIngredient);
-        nextId++;
-        return newIngredient;
+        Ingredient newIngredient = new Ingredient(name, available);
+
+        return ingredientRepository.save(newIngredient);
     }
 
     public List<Ingredient> getIngredients() {
-        return List.copyOf(ingredients);
+        return ingredientRepository.findAll();
     }
 
-    public Ingredient getIngredientById(int id) {
-        for(Ingredient ingredient : ingredients){
-            if(ingredient.getId() == id){
-                return ingredient;
-            }
+    public Ingredient getIngredientById(Long id) {
+        Optional<Ingredient> result = ingredientRepository.findById(id);
+        if(result.isEmpty()){
+            throw new NotFoundException("Ingredient not found.");
         }
-        throw new NotFoundException("Ingredient not found.");
+
+        return result.get();
     }
 
     public Ingredient getIngredientByName(String name) {
-        for(Ingredient ingredient : ingredients){
-            if(ingredient.getName().equalsIgnoreCase(name)){
-                return ingredient;
-            }
+        Optional<Ingredient> result = ingredientRepository.findByNameIgnoreCase(name);
+        if(result.isEmpty()){
+            throw new NotFoundException("Ingredient not found.");
         }
-        throw new NotFoundException("Ingredient not found.");
+
+        return result.get();
     }
 
-    public Ingredient updateAvailability(int id, boolean available) {
+    public Ingredient updateAvailability(Long id, boolean available) {
         Ingredient ingredient = getIngredientById(id);
 
         ingredient.setAvailable(available);
+        ingredientRepository.save(ingredient);
         return ingredient;
     }
 
-    public void deleteIngredientById(int id) {
+    public void deleteIngredientById(Long id) {
         Ingredient ingredient = getIngredientById(id);
 
-        ingredients.remove(ingredient);
+        ingredientRepository.delete(ingredient);
     }
 
 }
