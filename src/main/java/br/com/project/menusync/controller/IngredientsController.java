@@ -4,6 +4,7 @@ import br.com.project.menusync.dto.CreateIngredientDTO;
 import br.com.project.menusync.dto.UpdateIngredientDTO;
 import br.com.project.menusync.entity.Ingredient;
 import br.com.project.menusync.service.IngredientsService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,16 +43,16 @@ public class IngredientsController {
 
 
     @PostMapping
-    public ResponseEntity<Ingredient> createIngredient(@RequestBody CreateIngredientDTO data) {
-        Ingredient addedIngredient = ingredientsService.createIngredient(data.getName(), data.isAvailable());
+    public ResponseEntity<Ingredient> createIngredient(@Valid @RequestBody CreateIngredientDTO data) {
+        Ingredient addedIngredient = ingredientsService.createIngredient(data.getName(), data.getAvailable());
 
         return new ResponseEntity<>(addedIngredient, HttpStatus.CREATED);
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<Ingredient> updateIngredientAvailability(@PathVariable("id") Long id,
-    @RequestBody UpdateIngredientDTO data) {
-        Ingredient ingredient = ingredientsService.updateAvailability(id, data.isAvailable());
+    @Valid @RequestBody UpdateIngredientDTO data) {
+        Ingredient ingredient = ingredientsService.updateAvailability(id, data.getAvailable()); //data.isAvailable() para boolean
 
         return new ResponseEntity<>(ingredient, HttpStatus.OK);
     }
